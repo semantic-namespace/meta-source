@@ -259,6 +259,11 @@
 ;;   :pack/describe         (fn [entry]) → one line for an editor, or nil
 ;;   :pack/not-references   #{prop ...}: props of its entries that name ids
 ;;                          only as a lookup (what another prop refers to)
+;;   :pack/names            (fn [entities opts]) → {name #{id ...}}: names its
+;;                          library resolves to entities that have another id
+;;                          (a key a component derives from), #{} for one it
+;;                          resolves to something not read; what a rule's
+;;                          :resolves accepts besides an entity's id
 ;;   :pack/hands            (fn [entry]) → {callee [id ...] or :unknown}:
 ;;                          what the entity's code hands each fn it calls
 ;;                          (callee "ns/name" or a bare name, "*" for any
@@ -339,7 +344,7 @@
    :pack/vocabulary-of :provisional, :pack/untyped :provisional, :pack/rules-of :provisional
    :pack/derive :provisional, :pack/runtime-kinds :provisional
    ;; one pack each: integrant's, the schema packs', Overarch's, grain's
-   :pack/hands :provisional, :pack/depends :provisional
+   :pack/hands :provisional, :pack/depends :provisional, :pack/names :provisional
    :pack/schema-call? :provisional, :pack/members :provisional, :pack/inline-data-keys :provisional
    :pack/var-meta :provisional, :pack/depicts? :provisional, :pack/covers :provisional})
 
@@ -1782,6 +1787,8 @@
                                            m conflicted))
                                  {} entities)]
     {:entities (:entities idx)
+     ;; what names an entity without being its id, as its pack resolves it
+     :names (apply merge-with into {} (keep #(when-let [f (:pack/names %)] (f (:entities idx) (pack-opts (:config idx)))) (:packs idx)))
      :data-key? #(data-key? idx %)
      :loc #(loc idx %)
      :consumers #(get consumers %)

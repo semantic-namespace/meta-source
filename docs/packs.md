@@ -89,6 +89,7 @@ The optional keys:
 | `:pack/relations-of` | `(fn [entries])` → the same, derived from what was read: atlas's pack reads its type-refs. A key read from several places gives each, `[{:verb v :source s} ...]` (`:source` where it was read, a type-ref's id): two that disagree are a `:conflicting-relations` error naming each, as two packs disagreeing are, never one picked |
 | `:pack/not-references` | entry keys whose ids are only a lookup, not something the entity refers to: integrant's `:integrant/ref-keys` says which config key holds which ref |
 | `:pack/depends` | `(fn [entities])` → `{id #{id}}`: what its entities' names resolve to, as the library resolves them (an integrant ref to a key others derive is a dependency on each of them), added to what `:reaches` follows |
+| `:pack/names` | `(fn [entities opts])` → `{name #{id}}`: names its library resolves to entities that have another id, as an integrant ref to a key a component derives from; `#{}` for a name something not read defines. A rule's `:resolves` accepts them; nothing else follows them |
 | `:pack/hands` | `(fn [entry])` → what the entity's code hands each fn it calls (integrant's: the components its config refers to), `:unknown` when it isn't followed; how an edge through code is followed to what an entity builds |
 | `:pack/untyped` | `:relation`: a key in the pack's vocabulary that no source gives a verb is a relation by its own name, not a dependency. Atlas draws no edge from a key its ontologies don't declare, and says so this way. Other packs' keys and the project's own stay dependencies |
 | `:pack/vocabulary-of` | `(fn [entries])` → more key namespaces of the pack's, derived from what was read: atlas's pack takes the namespace each ontology owns (`llm-prompt` for `:atlas/llm-prompt`) |
@@ -144,7 +145,7 @@ Each key is **stable** or **provisional**
   - atlas's: `:pack/id-key`, `:pack/dataflow-of`, `:pack/relations-of`,
     `:pack/vocabulary-of`, `:pack/untyped`, `:pack/rules-of`,
     `:pack/derive` and `:pack/runtime-kinds`;
-  - integrant's: `:pack/hands` and `:pack/depends`;
+  - integrant's: `:pack/hands`, `:pack/depends` and `:pack/names`;
   - the schema packs': `:pack/schema-call?`, `:pack/members`,
     `:pack/inline-data-keys` and `:pack/var-meta`;
   - Overarch's: `:pack/depicts?`; grain's: `:pack/covers`.
