@@ -954,6 +954,26 @@
                 (map (juxt :dev-id :rule :rule-at) (problems ri :rule-violated)))))
     (fs/delete-tree dir))
 
+  ;; ---- names a pack resolves to entities with another id
+  (let [dir (str (fs/create-temp-dir))]
+    (fs/create-dirs (str dir "/registry")) (fs/create-dirs (str dir "/rules"))
+    (spit (str dir "/registry/r.edn")
+          (str "{:job/nightly {:job/roles #{:role/backup}}\n"
+               " :fn/a {:fn/deps [:role/backup :job/nightly]}\n"
+               " :fn/b {:fn/deps [:role/backupp]}\n"
+               " :fn/c {:fn/deps [:role/outside]}}"))
+    (spit (str dir "/rules/r.edn") "{:r/deps {:when {:has :fn/deps} :require [{:resolves :fn/deps}]}}")
+    (let [broken (fn [packs]
+                   (set (map (juxt :dev-id :offenders)
+                             (problems (index/build {:root dir :src [] :registry ["registry"] :rules ["rules"] :packs packs}) :rule-violated))))]
+      (check ":resolves without :pack/names: only an entity's id resolves"
+             (= #{[:fn/a [:role/backup]] [:fn/b [:role/backupp]] [:fn/c [:role/outside]]} (broken {})))
+      (check ":pack/names: a name its library resolves to an entity resolves, a misspelled one doesn't"
+             (= #{[:fn/b [:role/backupp]] [:fn/c [:role/outside]]} (broken {'smoke.packs/names-pack {}})))
+      (check ":pack/names: a name with no entity read, given by its options, resolves"
+             (= #{[:fn/b [:role/backupp]]} (broken {'smoke.packs/names-pack {:provided [:role/outside]}}))))
+    (fs/delete-tree dir))
+
   ;; ---- a pack's own meta key
   (let [dir (str (fs/create-temp-dir))]
     (fs/create-dirs (str dir "/src/app")) (fs/create-dirs (str dir "/registry"))

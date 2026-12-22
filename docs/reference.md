@@ -246,7 +246,7 @@ code no entity is linked to, and values passed at run time, aren't followed.
 | `:referenced-by {:k q}` | the entities whose `:k` names it: `{:referenced-by {:vp/pattern {:some {:has :kind/vp}}}}` |
 | `:related {verb q}` | what it names under the keys whose verb is this ([relations](#what-an-entry-key-means-relations)): `{:related {:adr/mitigates {:some {:has :risk/level}}}}`. A verb no relation declares is a rule not understood |
 | `:related-by {verb q}` | the entities naming it under such a key: `{:related-by {:adr/mitigates {:some {:kind :edn}}}}` |
-| `:resolves :k` (or a vector) | everything its `:k` names is an entity some source defines; what doesn't is named |
+| `:resolves :k` (or a vector) | everything its `:k` names is an entity some source defines, or a name a pack resolves to one (an integrant key a component derives from); what doesn't is named |
 
 ![Rules about one property, :resolves and :refs, in Emacs](images/meta-source-rule-refs.gif)
 

@@ -143,6 +143,16 @@
    :pack/find (fn [_ _] []) :pack/read (fn [_ _ _] [])
    :pack/rules-of (fn [entries] (into {} (for [[id e] entries :when (:rule/as-data e)] [id (:rule/as-data e)])))})
 
+(def names-pack
+  "A pack whose library finds an entity by another name than its id: the
+   roles an entry has (:job/roles), and one its options say something else
+   fills."
+  {:pack/id :names :pack/kinds #{:names} :pack/config-keys #{:names}
+   :pack/find (fn [_ _] []) :pack/read (fn [_ _ _] [])
+   :pack/names (fn [entities opts]
+                 (apply merge-with into (zipmap (get-in opts ['smoke.packs/names-pack :provided]) (repeat #{}))
+                        (for [[id e] entities r (get-in e [:entry :job/roles])] {r #{id}})))})
+
 (def relations-pack
   "A pack deriving relations from what was read: an entry with :ref/property
    and :ref/verb says what that key's ids are, as atlas's type-refs do."

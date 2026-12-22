@@ -306,11 +306,11 @@
 
 (defn- unresolved
   "The ids `id`'s entry names under the :resolves keys that no source
-   defines, or nil when there are none."
+   defines and no pack resolves (:pack/names), or nil when there are none."
   [view ks id]
   (let [entry (get-in view [:entities id :entry])
         bad (vec (distinct (for [k (many ks) n (names entry k)
-                                 :when (not (contains? (:entities view) n))]
+                                 :when (not (or (contains? (:entities view) n) (contains? (:names view) n)))]
                              n)))]
     (when (seq bad) bad)))
 
